@@ -58,39 +58,63 @@ tools/
 
 ---
 
-## 2. Deploy for free (HTTPS, at the root of a domain)
+## 2. Publish the game at https://deepthi0809.github.io/
 
-Android checks a file at **`https://YOUR-DOMAIN/.well-known/assetlinks.json`**, and it only looks at the **root** of the domain. If your game lives in a sub-folder like `https://name.github.io/arrow-escape/`, that file can't be at the root, so the Play Store app will show a **browser address bar** at the top. Use one of the two options below, which both put the game at the root.
+The game is published for free with **GitHub Pages**, at the address **https://deepthi0809.github.io/**.
 
-### Option A: Netlify (drag and drop)
+**Why the repository must be renamed:** Android checks one file, **`https://deepthi0809.github.io/.well-known/assetlinks.json`**, to confirm that the Play Store app and the website belong together. It only ever looks at the **root** of the domain. A repository called `arrow-puzzle` is published in a sub-folder (`https://deepthi0809.github.io/arrow-puzzle/`), where Android never looks, and the Play app then shows a **browser address bar** at the top. A repository named exactly **`deepthi0809.github.io`** is published at the root instead.
 
-1. Create a free account at <https://app.netlify.com> (sign in, so the site is permanent).
-2. Go to **Sites → Add new site → Deploy manually**, and drag the **whole project folder** (the one containing `index.html`) onto the page.
-3. You get an address like `https://random-words-123.netlify.app`. Change it under **Site configuration → Change site name**, e.g. `arrow-escape-game.netlify.app`.
-4. **To update later:** open the site in Netlify → **Deploys** → drag the folder onto the "drag and drop your site output folder here" box.
+### One-time setup (in your web browser)
 
-### Option B: GitHub Pages with a `<username>.github.io` repository
+1. Open **https://github.com/deepthi0809/arrow-puzzle** and sign in.
+2. Click **Settings** (the gear tab at the top of the repository).
+3. In **General**, find **Repository name**, change `arrow-puzzle` to **`deepthi0809.github.io`** (exactly, all lower case) and click **Rename**.
+   - The repository must be **Public** (free accounts can only publish public repositories). To check: **Settings → General**, scroll to the bottom ("Danger Zone"), where it says "This repository is currently public".
+4. In the left menu click **Pages**. Under **Build and deployment** choose:
+   - **Source:** *Deploy from a branch*
+   - **Branch:** **main**, folder **/ (root)** → **Save**
+5. Wait 1 to 2 minutes, then refresh the Pages settings page. It shows *"Your site is live at https://deepthi0809.github.io/"*. You can follow progress in the repository's **Actions** tab ("pages build and deployment").
 
-1. Create a free account at <https://github.com>.
-2. In VS Code open the **Source Control** panel (Ctrl+Shift+G) → **Initialize Repository**. Type a message such as `first version` and click **Commit** (choose **Yes** to stage all files).
-3. Click **Publish Branch**, sign in to GitHub when asked, choose **public**, and name the repository exactly **`<your-username>.github.io`** (for example `sunnydev.github.io`).
-4. On github.com open that repository → **Settings → Pages** → *Build and deployment*: **Deploy from a branch**, branch **main**, folder **/ (root)** → **Save**.
-5. After a minute the game is live at `https://<your-username>.github.io/`.
-6. **To update later:** commit in VS Code, then click **Sync Changes**.
+### Tell VS Code about the new name
 
-The `.nojekyll` file is what makes GitHub Pages serve the `.well-known` folder. Don't delete it.
+GitHub forwards the old address for a while, but update it so pushes always work. In VS Code open a terminal (**Terminal → New Terminal**) and run:
 
-### Check the deployed site on your phone
+```
+git remote set-url origin https://github.com/deepthi0809/deepthi0809.github.io.git
+git remote -v
+```
 
-- Open the address in Chrome on the phone and play a level.
-- Turn on **airplane mode**, close the tab, open the address again: the game should still load. That's offline mode working.
-- Chrome's menu should offer **Add to Home screen / Install app**.
+Both lines printed by the second command should now end in `deepthi0809.github.io.git`.
+
+### Check that it worked
+
+Open these addresses in a browser (a private/incognito window avoids old cached pages):
+
+| Address | What you should see |
+|---|---|
+| https://deepthi0809.github.io/ | the game's level map |
+| https://deepthi0809.github.io/.well-known/assetlinks.json | a few lines of JSON text (with placeholders until step 4). **Not** a "404 / There isn't a GitHub Pages site here" page |
+| https://deepthi0809.github.io/privacy.html | the privacy policy |
+
+If the assetlinks address gives a 404 while the game loads: check the file `.nojekyll` is still in the repository (it lets GitHub Pages publish folders whose names start with a dot), then wait a minute and try again.
+
+### Publishing changes later
+
+In VS Code: **Source Control** panel (Ctrl+Shift+G) → type a message → **Commit** → **Sync Changes**. GitHub Pages republishes automatically within a minute or two.
+
+### Check the published game on your phone
+
+- Open https://deepthi0809.github.io/ in **Chrome on your Android phone** and play a level.
+- Close the tab, turn on **airplane mode**, and open the address again: the game should still load. That's offline mode working.
+- Chrome's **⋮** menu should offer **Add to Home screen / Install app**.
+
+*(Alternative host: Netlify also serves sites at the root of their own domain. If you ever move, the same rules apply: the game and `/.well-known/assetlinks.json` must be at the root.)*
 
 ---
 
 ## 3. Package the Android app with PWABuilder
 
-1. Go to <https://www.pwabuilder.com>, paste your site address and click **Start**. Fix anything it marks red (nothing should be red).
+1. Go to <https://www.pwabuilder.com>, paste **https://deepthi0809.github.io/** and click **Start**. Fix anything it marks red (nothing should be red).
 2. Click **Package for stores** → **Android** → **Generate Package**. Check these options:
    - **Package ID:** e.g. `com.yourname.arrowescape`. **This can never be changed** once the app is on Play.
    - **App name / Short name:** `Arrow Escape: Picture Puzzle` / `Arrow Escape`
@@ -110,9 +134,23 @@ The `.nojekyll` file is what makes GitHub Pages serve the `.well-known` folder. 
 
 Without this step the Play app shows a browser address bar.
 
-1. Open the `assetlinks.json` from the PWABuilder zip. It contains your `package_name` and a `sha256_cert_fingerprints` value, which looks like `AB:CD:12:...` (32 pairs).
-2. Open `.well-known/assetlinks.json` in this project and replace the placeholder text with those values.
-3. **After your first upload to Google Play (step 5)**, Google re-signs the app with its own key ("Play App Signing"). In the Play Console open **Test and release → Setup → App signing** (sometimes shown as **App integrity**), copy the **SHA-256 certificate fingerprint** of the **App signing key**, and add it as a **second** fingerprint. The finished file looks like this:
+1. PWABuilder's zip contains an `assetlinks.json` with your `package_name` and a `sha256_cert_fingerprints` value, which looks like `AB:CD:12:...` (32 pairs).
+2. Let the helper script copy them into `.well-known/assetlinks.json`. It checks the format for you. In the VS Code terminal, from the project folder:
+
+   ```
+   py python/tools/set_assetlinks.py --zip "C:\Users\YOU\Downloads\THE-PWABUILDER-FILE.zip"
+   ```
+
+   (Tip: type the start of the command, then drag the zip file from File Explorer into the terminal to paste its path.) If you run it with no options (`py python/tools/set_assetlinks.py`), it asks you to paste the package ID and fingerprint instead.
+
+   You can also edit `.well-known/assetlinks.json` by hand: replace the two `REPLACE_WITH_...` placeholders.
+3. **After your first upload to Google Play (step 5)**, Google re-signs the app with its own key ("Play App Signing"). In the Play Console open **Test and release → Setup → App signing** (sometimes shown as **App integrity**), copy the **SHA-256 certificate fingerprint** of the **App signing key**, and add it as a **second** fingerprint:
+
+   ```
+   py python/tools/set_assetlinks.py --add-fingerprint PASTE:THE:PLAY:CONSOLE:FINGERPRINT
+   ```
+
+   The finished file looks like this:
 
    ```json
    [
@@ -130,8 +168,8 @@ Without this step the Play app shows a browser address bar.
    ]
    ```
 
-4. Redeploy the site (step 2).
-5. Check it: open `https://YOUR-DOMAIN/.well-known/assetlinks.json` in a browser. You should see your JSON, not a "404" page. Optionally confirm with Google's checker: <https://developers.google.com/digital-asset-links/tools/generator>.
+4. Publish the site again (Commit + Sync Changes, see step 2).
+5. Check it: open `https://deepthi0809.github.io/.well-known/assetlinks.json` in a browser. You should see your JSON, not a "404" page. Optionally confirm with Google's checker: <https://developers.google.com/digital-asset-links/tools/generator>.
 
 If the Play-installed app still shows an address bar: re-check the package name and both fingerprints, then clear the app's data (or uninstall and reinstall it).
 
@@ -142,7 +180,7 @@ If the Play-installed app still shows an address bar: re-check the package name 
 1. Create a developer account at <https://play.google.com/console> (one-time US$25 fee + identity verification).
 2. **Create app** → name `Arrow Escape: Picture Puzzle`, language, **Game**, **Free** → accept the declarations.
 3. Work through the **Dashboard → "Set up your app"** list:
-   - **Privacy policy:** `https://YOUR-DOMAIN/privacy.html`
+   - **Privacy policy:** `https://deepthi0809.github.io/privacy.html`
    - **App access:** all functionality available without special access
    - **Ads:** No ads
    - **Content rating:** fill in the questionnaire (a puzzle game with no violence, chat or purchases normally gets the lowest rating)
@@ -186,7 +224,7 @@ The Play app simply loads your website, so **most updates don't need a new uploa
 
 1. Make your changes and test them (step 1).
 2. Open `sw.js` and raise the version, e.g. `const VERSION = 'v2';` → `const VERSION = 'v3';`. This tells phones there's something new. (You can also change `APP_VERSION` in `js/main.js`, which is the number shown in Settings.)
-3. Redeploy (Netlify: drag the folder onto Deploys; GitHub: Commit + Sync Changes).
+3. Publish: in VS Code **Commit** and **Sync Changes** (see step 2).
 4. Players see **"Update available, tap to refresh"** the next time they open the game.
 
 You only need a **new .aab** (made in PWABuilder with the **same signing key**, a **higher version code**, and the **same package ID**) if you change the app's **name, icon, colours, package settings** or anything else in the Android wrapper.

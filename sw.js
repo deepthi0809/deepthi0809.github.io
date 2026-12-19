@@ -3,7 +3,7 @@
 // TO SHIP AN UPDATE: change VERSION below (e.g. 'v2'), then redeploy.
 // Players get an "Update available, tap to refresh" message on their next visit.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `arrow-escape-${VERSION}`;
 
 // Every file the app needs, relative to this file, so it works from a sub-folder too.
