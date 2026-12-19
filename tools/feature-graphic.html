@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature graphic generator</title>
+  <style>
+    body { margin: 0; padding: 20px; font-family: system-ui, sans-serif; background: #eee; }
+    canvas { max-width: 100%; height: auto; box-shadow: 0 6px 20px #0003; display: block; margin-bottom: 14px; }
+    button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: 0; background: #8d70ad; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <!-- Open this page through Live Server (not by double-clicking), then press the button.
+       It draws the 1024×500 Google Play "feature graphic" from the game's own artwork
+       and saves it as a JPEG (Play does not accept transparency in this image). -->
+  <canvas id="c" width="1024" height="500"></canvas>
+  <button id="dl" type="button">Download feature-graphic.jpg</button>
+  <script type="module">
+    import { renderShape } from '../js/art.js';
+    const c = document.getElementById('c');
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 1024, 500);
+    g.addColorStop(0, '#d9c6f3'); g.addColorStop(0.55, '#f3d6e8'); g.addColorStop(1, '#d6e8f5');
+    x.fillStyle = g; x.fillRect(0, 0, 1024, 500);
+    // dotted grid
+    x.fillStyle = 'rgba(141,112,173,.22)';
+    for (let yy = 20; yy < 500; yy += 34) for (let xx = 20; xx < 1024; xx += 34) { x.beginPath(); x.arc(xx, yy, 2.6, 0, 7); x.fill(); }
+    // a few arrows
+    const arrow = (pts, color) => {
+      x.strokeStyle = x.fillStyle = color; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round';
+      x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke();
+      const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1];
+      const L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+      x.beginPath(); x.moveTo(bx + dx * 16, by + dy * 16); x.lineTo(bx - dx * 4 - dy * 13, by - dy * 4 + dx * 13); x.lineTo(bx - dx * 4 + dy * 13, by - dy * 4 - dx * 13); x.fill();
+    };
+    arrow([[54, 428], [54, 360], [156, 360]], '#7d5ba6');
+    arrow([[122, 88], [224, 88], [224, 156]], '#d6729b');
+    arrow([[974, 70], [974, 156], [906, 156]], '#4f9a93');
+    arrow([[836, 450], [940, 450], [940, 394]], '#d98f45');
+    // title
+    x.fillStyle = '#30283b';
+    x.font = '900 76px ui-rounded, "Trebuchet MS", system-ui, sans-serif';
+    x.fillText('Arrow Escape', 70, 246);
+    x.fillStyle = '#8d5fa6';
+    x.font = '800 30px ui-rounded, "Trebuchet MS", system-ui, sans-serif';
+    x.fillText('P I C T U R E   P U Z Z L E', 74, 296);
+    // illustrations
+    const place = (id, px, cx, cy, rot) => {
+      x.save(); x.translate(cx, cy); x.rotate(rot);
+      x.shadowColor = 'rgba(80,50,100,.25)'; x.shadowBlur = 18; x.shadowOffsetY = 8;
+      x.drawImage(renderShape(id, px), -px / 2, -px / 2); x.restore();
+    };
+    place('teddy', 230, 650, 250, -0.06);
+    place('heart', 150, 850, 300, 0.12);
+    place('cat', 140, 830, 130, -0.1);
+    place('star', 110, 545, 400, 0.15);
+    document.getElementById('dl').onclick = () => {
+      const a = document.createElement('a');
+      a.download = 'feature-graphic.jpg';
+      a.href = c.toDataURL('image/jpeg', 0.93);
+      a.click();
+    };
+  </script>
+</body>
+</html>

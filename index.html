@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arrow Escape: Picture Puzzle</title>
+  <meta name="description" content="Slide the arrows out of the picture, then swap the jigsaw pieces back into place. A calm offline puzzle game.">
+  <meta name="theme-color" content="#f3ecfa">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Arrow Escape">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Reusable icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.6-4.6-9.6-9.4C.9 8 3 4 6.8 4c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3C21 4 23.1 8 21.6 11.6 19.6 16.4 12 21 12 21z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div id="app">
+    <!-- Level map (home) -->
+    <section id="screen-map" class="screen">
+      <header class="topbar">
+        <div class="brand"><span class="brand-name">Arrow Escape</span><span class="brand-sub">Picture Puzzle</span></div>
+        <div class="pill" aria-label="Stars collected"><svg class="pill-star"><use href="#i-star"/></svg><span id="star-total">0</span></div>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+      </header>
+      <nav class="chapter-bar" aria-label="Chapters">
+        <button id="ch-prev" class="icon-btn" type="button" aria-label="Previous chapter"><svg><use href="#i-back"/></svg></button>
+        <div class="chapter-title"><b id="ch-title">Chapter 1</b><span id="ch-range">Levels 1–50</span></div>
+        <button id="ch-jump" class="jump" type="button" hidden>My level</button>
+        <button id="ch-next" class="icon-btn flip" type="button" aria-label="Next chapter"><svg><use href="#i-back"/></svg></button>
+      </nav>
+      <div id="map-scroll" class="map-scroll">
+        <div id="map" class="map"></div>
+      </div>
+    </section>
+
+    <!-- A level -->
+    <section id="screen-game" class="screen" hidden>
+      <header class="topbar">
+        <button id="btn-back" class="icon-btn" type="button" aria-label="Back to level map"><svg><use href="#i-back"/></svg></button>
+        <div class="level-title"><b id="lvl-title">Level 1</b><span id="lvl-sub">Heart · Easy</span></div>
+        <div id="hearts" class="hearts" aria-label="3 hearts left"></div>
+      </header>
+      <div class="step-row"><span id="step-label">Step 1 · Clear the arrows</span><span id="step-count">0 / 0</span></div>
+      <div class="progress" aria-hidden="true"><div id="progress-bar" class="progress-fill"></div></div>
+      <div id="board-wrap" class="board-wrap"><canvas id="board" aria-label="Puzzle board"></canvas></div>
+      <p id="tip" class="tip">Tap an arrow whose way out is clear.</p>
+      <footer id="game-actions" class="actions">
+        <button id="btn-hint" class="btn secondary" type="button"><svg><use href="#i-bulb"/></svg>Hint <span id="hint-count" class="badge">3</span></button>
+        <button id="btn-restart" class="btn secondary" type="button"><svg><use href="#i-restart"/></svg>Restart</button>
+      </footer>
+      <div id="win-sheet" class="win-sheet" hidden>
+        <div class="win-stars" id="win-stars"></div>
+        <h2 id="win-title">Picture complete!</h2>
+        <div class="actions">
+          <button id="btn-win-map" class="btn secondary" type="button">Map</button>
+          <button id="btn-next" class="btn" type="button">Next level</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="screen-settings" class="screen" hidden>
+      <header class="topbar">
+        <button id="btn-settings-back" class="icon-btn" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+        <div class="level-title"><b>Settings</b></div>
+      </header>
+      <div class="settings">
+        <div class="card">
+          <button class="row" id="set-sound" type="button" role="switch" aria-checked="true"><span>Sound effects</span><span class="switch"></span></button>
+          <button class="row" id="set-vibration" type="button" role="switch" aria-checked="true"><span>Vibration</span><span class="switch"></span></button>
+        </div>
+        <div class="card">
+          <button class="row danger" id="set-reset" type="button"><span>Reset progress</span><span class="chev">›</span></button>
+          <a class="row" href="privacy.html"><span>Privacy policy</span><span class="chev">›</span></a>
+        </div>
+        <p class="fineprint">Arrow Escape: Picture Puzzle · works offline · your progress is saved only on this device.<br><span id="app-version"></span></p>
+      </div>
+    </section>
+  </div>
+
+  <div id="dialog" class="dialog-backdrop" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <div class="actions">
+        <button id="dialog-cancel" class="btn secondary" type="button">Cancel</button>
+        <button id="dialog-ok" class="btn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="toast" class="toast" type="button" hidden></button>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <noscript><p class="noscript">This game needs JavaScript turned on.</p></noscript>
+</body>
+</html>
