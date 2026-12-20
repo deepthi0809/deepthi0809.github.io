@@ -3,7 +3,7 @@
 // TO SHIP AN UPDATE: change VERSION below (e.g. 'v2'), then redeploy.
 // Players get an "Update available, tap to refresh" message on their next visit.
 
-const VERSION = 'v4';
+const VERSION = 'v6';
 const CACHE = `arrow-escape-${VERSION}`;
 
 // Every file the app needs, relative to this file, so it works from a sub-folder too.
@@ -54,6 +54,25 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/.well-known/')) return; // always from the network
+
+  // The privacy policy must always be the latest version: network first,
+  // saved copy only when offline. (`cache: 'no-cache'` also skips the browser's
+  // HTTP cache, so an edit shows up immediately.)
+  if (url.pathname.endsWith('/privacy.html')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+        return res;
+      } catch (err) {
+        const saved = await cache.match(req, { ignoreSearch: true });
+        if (saved) return saved;
+        throw err;
+      }
+    })());
+    return;
+  }
 
   // Cache first for app files; fall back to the network (and keep a copy).
   event.respondWith((async () => {

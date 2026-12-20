@@ -1,11 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
-      "package_name": "REPLACE_WITH_YOUR_PACKAGE_ID",
+      "package_name": "io.github.deepthi0809.arrowspace",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_SHA256_FINGERPRINT_FROM_PWABUILDER"
+        "93:F9:84:B1:44:C6:FC:A3:0F:1A:93:53:DC:71:91:DC:73:1D:CE:7F:FB:16:19:8A:F4:BE:F6:D2:00:5F:B2:62"
       ]
     }
   }
