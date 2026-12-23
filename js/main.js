@@ -65,9 +65,9 @@ function showMap(playedId) {
 
 // ------------------------------------------------------------ level lifecycle
 const maskCache = new Map();
-function maskFor(shape, grid) {
-  const key = shape + grid;
-  if (!maskCache.has(key)) maskCache.set(key, sampleSilhouette(shape, grid));
+function maskFor(shape, grid, mirror) {
+  const key = shape + grid + (mirror ? 'm' : '');
+  if (!maskCache.has(key)) maskCache.set(key, sampleSilhouette(shape, grid, mirror));
   return maskCache.get(key);
 }
 
@@ -94,7 +94,7 @@ function openLevel(id) {
 function startLevel(id) {
   level = getLevel(id);
   const diff = DIFFICULTIES[level.difficulty];
-  const mask = maskFor(level.shape, diff.grid);
+  const mask = maskFor(level.shape, diff.grid, level.look.mirror);
   const { arrows, empty } = buildBoard(level, mask, diff);
   const spec = generateJigsaw(diff.pieces, createRng(subSeed(level.seed, 2)));
 
@@ -127,7 +127,7 @@ function startLevel(id) {
     },
   });
 
-  jigsaw = new Jigsaw(spec, level.shape, {
+  jigsaw = new Jigsaw(spec, level, {
     requestDraw: kick,
     onPick() { sfx.pick(); },
     onSwap(newlyLocked) {

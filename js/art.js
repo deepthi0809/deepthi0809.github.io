@@ -2,76 +2,14 @@
 // Each shape paints only inside its own silhouette; the silhouette used for the
 // arrow grid is sampled from the alpha channel of that drawing.
 
-const TAU = Math.PI * 2;
-
-function ellipse(ctx, x, y, rx, ry, rot = 0, fill) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, rot, 0, TAU);
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-}
-function circle(ctx, x, y, r, fill) { ellipse(ctx, x, y, r, r, 0, fill); }
-function roundRect(ctx, x, y, w, h, r, fill) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-}
-function poly(ctx, pts, fill) {
-  ctx.beginPath();
-  ctx.moveTo(pts[0], pts[1]);
-  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-  ctx.closePath();
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-}
-function lin(ctx, x0, y0, x1, y1, stops) {
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
-  return g;
-}
-function rad(ctx, x, y, r, stops) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
-  return g;
-}
-function stroke(ctx, color, width) {
-  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-}
-function eyes(ctx, x1, x2, y, r) {
-  for (const x of [x1, x2]) {
-    circle(ctx, x, y, r, '#2f2438');
-    circle(ctx, x - r * 0.35, y - r * 0.4, r * 0.38, '#fff');
-  }
-}
-function smile(ctx, x, y, w, color = '#2f2438', lw = 1.8) {
-  ctx.beginPath();
-  ctx.arc(x, y - w * 0.4, w, 0.2 * Math.PI, 0.8 * Math.PI);
-  stroke(ctx, color, lw);
-}
-function cheeks(ctx, x1, x2, y, r) {
-  ellipse(ctx, x1, y, r, r * 0.65, 0, 'rgba(255,120,150,.35)');
-  ellipse(ctx, x2, y, r, r * 0.65, 0, 'rgba(255,120,150,.35)');
-}
-function shine(ctx, x, y, rx, ry, rot) {
-  ellipse(ctx, x, y, rx, ry, rot, 'rgba(255,255,255,.45)');
-}
+import { TAU, ellipse, circle, roundRect, poly, lin, rad, stroke, eyes, smile, cheeks, shine, heartPath, starPath, archPath, pine } from './art-kit.js';
+import { ANIMALS } from './art-animals.js';
+import { THINGS } from './art-things.js';
+import { PEOPLE } from './art-people.js';
+import { SCENES } from './art-scenes.js';
 
 // ---------------------------------------------------------------- shapes
 
-function heartPath(ctx) {
-  ctx.beginPath();
-  ctx.moveTo(50, 90);
-  ctx.bezierCurveTo(20, 68, 5, 50, 5, 33);
-  ctx.bezierCurveTo(5, 19, 16, 9, 29, 9);
-  ctx.bezierCurveTo(38, 9, 46, 14, 50, 22);
-  ctx.bezierCurveTo(54, 14, 62, 9, 71, 9);
-  ctx.bezierCurveTo(84, 9, 95, 19, 95, 33);
-  ctx.bezierCurveTo(95, 50, 80, 68, 50, 90);
-  ctx.closePath();
-}
 
 function drawHeart(ctx) {
   heartPath(ctx);
@@ -146,15 +84,6 @@ function drawFlower(ctx) {
   smile(ctx, 50, 40, 3.5, '#6b3d12', 1.5);
 }
 
-function starPath(ctx, cx, cy, R, r) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 5;
-    const rr = i % 2 ? r : R;
-    ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-}
 
 function drawStar(ctx) {
   starPath(ctx, 50, 54, 44, 20);
@@ -324,19 +253,117 @@ function drawBalloon(ctx) {
   cheeks(ctx, 36, 64, 45, 3.8);
 }
 
+// ---------------------------------------------------------------- scenes
+// A scene is a little landscape painted inside a frame; the frame is its silhouette.
+
+
+function drawLake(ctx) {
+  ctx.save(); archPath(ctx); ctx.clip();
+  // sky and sun
+  ctx.fillStyle = lin(ctx, 0, 6, 0, 64, ['#8fcbf5', '#cfe6f7', '#ffe1c4']); ctx.fillRect(0, 0, 100, 100);
+  circle(ctx, 63, 40, 16, rad(ctx, 63, 40, 16, ['rgba(255,244,200,.9)', 'rgba(255,244,200,0)']));
+  circle(ctx, 63, 40, 7.5, '#fff4c8');
+  for (const [x, y, s] of [[30, 22, 1], [72, 16, 0.8]]) {
+    ellipse(ctx, x, y, 9 * s, 3.6 * s, 0, 'rgba(255,255,255,.9)');
+    ellipse(ctx, x + 5 * s, y - 2.5 * s, 5 * s, 3.4 * s, 0, 'rgba(255,255,255,.9)');
+  }
+  // far mountains with snow caps
+  poly(ctx, [0, 64, 22, 36, 34, 48, 50, 26, 66, 50, 78, 38, 100, 62, 100, 66, 0, 66], '#a497d1');
+  poly(ctx, [22, 36, 17.5, 42, 21, 41, 24, 43, 27, 40.5], '#fff');
+  poly(ctx, [50, 26, 44, 34, 48, 33, 51, 36, 55, 32.5], '#fff');
+  poly(ctx, [78, 38, 74, 43, 77.5, 42.5, 80, 44.5, 82, 42], '#fff');
+  // green hills
+  ctx.beginPath(); ctx.moveTo(0, 66); ctx.quadraticCurveTo(25, 52, 48, 63); ctx.quadraticCurveTo(70, 54, 100, 64); ctx.lineTo(100, 68); ctx.lineTo(0, 68); ctx.closePath();
+  ctx.fillStyle = '#7fb98e'; ctx.fill();
+  // lake
+  ctx.fillStyle = lin(ctx, 0, 66, 0, 96, ['#8fd3ec', '#5aa9d3', '#4a92c4']); ctx.fillRect(0, 66, 100, 34);
+  ctx.globalAlpha = 0.55;
+  for (const [y, w] of [[70, 10], [74, 7], [78, 5], [82, 3.5]]) roundRect(ctx, 63 - w, y, w * 2, 1.4, 0.7, '#fff4c8');
+  ctx.globalAlpha = 0.5;
+  for (const [x, y, w] of [[20, 74, 8], [34, 86, 10], [78, 88, 9], [12, 90, 6]]) roundRect(ctx, x, y, w, 1, 0.5, '#fff');
+  ctx.globalAlpha = 1;
+  // little sailboat
+  poly(ctx, [36, 77, 50, 77, 47, 81, 39, 81], '#ef6f6c');
+  poly(ctx, [43, 76, 43, 62, 51, 75], '#fff');
+  poly(ctx, [42, 76, 42, 65, 36, 75], '#ffe08a');
+  // shore with pines
+  ctx.beginPath(); ctx.moveTo(0, 100); ctx.lineTo(0, 84); ctx.quadraticCurveTo(14, 80, 26, 90); ctx.quadraticCurveTo(30, 96, 32, 100); ctx.closePath();
+  ctx.fillStyle = '#5fa877'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(100, 100); ctx.lineTo(100, 90); ctx.quadraticCurveTo(86, 88, 76, 100); ctx.closePath(); ctx.fill();
+  pine(ctx, 17, 88, 26, '#3f8a5f'); pine(ctx, 25, 92, 20, '#4b9a6a'); pine(ctx, 90, 96, 18, '#3f8a5f');
+  ctx.restore();
+  archPath(ctx); stroke(ctx, '#fff', 2.6);
+}
+
+// ---------------------------------------------------------------- people
+
+function drawChef(ctx) {
+  const skin = '#f5c7a1', skinDark = '#e7a982';
+  // jacket
+  roundRect(ctx, 16, 70, 68, 34, 18, '#ffffff');
+  ctx.beginPath(); ctx.moveTo(50, 72); ctx.lineTo(50, 100); stroke(ctx, '#e3e7ef', 1.6);
+  for (const y of [80, 89]) { circle(ctx, 43, y, 1.8, '#c9cfdb'); circle(ctx, 57, y, 1.8, '#c9cfdb'); }
+  // neckerchief
+  poly(ctx, [37, 69, 63, 69, 50, 80], '#ef6f6c');
+  circle(ctx, 50, 71, 3, '#d9534f');
+  // wooden spoon and hand
+  ctx.beginPath(); ctx.moveTo(77, 95); ctx.lineTo(87, 64); stroke(ctx, '#c98d55', 3.2);
+  ellipse(ctx, 88.5, 59, 4.5, 6.5, 0.3, '#d9a066');
+  circle(ctx, 79, 88, 5.5, skin);
+  // ears, neck, head
+  roundRect(ctx, 43, 62, 14, 10, 4, skinDark);
+  circle(ctx, 30, 52, 4.5, skinDark); circle(ctx, 70, 52, 4.5, skinDark);
+  circle(ctx, 50, 50, 20.5, skin);
+  // hair peeking out under the hat
+  ellipse(ctx, 33, 39, 5, 4, -0.5, '#6b4430'); ellipse(ctx, 67, 39, 5, 4, 0.5, '#6b4430');
+  // hat
+  roundRect(ctx, 30, 30, 40, 10, 3.5, '#f3f5fa');
+  circle(ctx, 35, 22, 10, '#ffffff'); circle(ctx, 65, 22, 10, '#ffffff'); circle(ctx, 50, 15, 13, '#ffffff');
+  ellipse(ctx, 50, 26, 18, 6, 0, '#ffffff');
+  ctx.beginPath(); ctx.moveTo(42, 30); ctx.lineTo(42, 24); ctx.moveTo(58, 30); ctx.lineTo(58, 24); stroke(ctx, '#e3e7ef', 1.4);
+  shine(ctx, 44, 10, 5, 2.5, -0.4);
+  // face
+  eyes(ctx, 42, 58, 49, 2.6);
+  ellipse(ctx, 50, 55.5, 2.6, 2, 0, skinDark);
+  ellipse(ctx, 45, 59, 5.5, 2.6, 0.25, '#6b4430'); ellipse(ctx, 55, 59, 5.5, 2.6, -0.25, '#6b4430');
+  ctx.beginPath(); ctx.arc(50, 61.5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI); stroke(ctx, '#7a3b2e', 1.6);
+  cheeks(ctx, 37, 63, 56, 4);
+}
+
 // ---------------------------------------------------------------- registry
 
+// tint: the colours may be hue-shifted on later chapters (not for skin, fur or scenes)
 export const SHAPES = {
-  heart:     { name: 'Heart',     bg: ['#fff0f5', '#fbd3e2'], dots: '#f7b8cf', draw: drawHeart },
-  teddy:     { name: 'Teddy',     bg: ['#fff7ec', '#f6dfc6'], dots: '#eac9a6', draw: drawTeddy },
-  flower:    { name: 'Flower',    bg: ['#f3fbff', '#d6ecfa'], dots: '#b8daf2', draw: drawFlower },
-  star:      { name: 'Star',      bg: ['#f1edff', '#d9d0fb'], dots: '#c4b8f5', draw: drawStar },
-  cat:       { name: 'Cat',       bg: ['#effbf3', '#cfeedc'], dots: '#ace0c1', draw: drawCat },
-  butterfly: { name: 'Butterfly', bg: ['#f7fff0', '#e2f5cf'], dots: '#c7e8a8', draw: drawButterfly },
-  house:     { name: 'House',     bg: ['#eef8ff', '#cde6fb'], dots: '#a9d2f3', draw: drawHouse },
-  fish:      { name: 'Fish',      bg: ['#e9fbff', '#bfe9f5'], dots: '#97d8ea', draw: drawFish },
-  balloon:   { name: 'Balloon',   bg: ['#f2f6ff', '#d7e3fb'], dots: '#b7c9f2', draw: drawBalloon },
+  heart:     { name: 'Heart',     tint: true,  bg: ['#fff0f5', '#fbd3e2'], dots: '#f7b8cf', draw: drawHeart },
+  teddy:     { name: 'Teddy',     tint: false, bg: ['#fff7ec', '#f6dfc6'], dots: '#eac9a6', draw: drawTeddy },
+  flower:    { name: 'Flower',    tint: true,  bg: ['#f3fbff', '#d6ecfa'], dots: '#b8daf2', draw: drawFlower },
+  star:      { name: 'Star',      tint: true,  bg: ['#f1edff', '#d9d0fb'], dots: '#c4b8f5', draw: drawStar },
+  cat:       { name: 'Cat',       tint: false, bg: ['#effbf3', '#cfeedc'], dots: '#ace0c1', draw: drawCat },
+  butterfly: { name: 'Butterfly', tint: true,  bg: ['#f7fff0', '#e2f5cf'], dots: '#c7e8a8', draw: drawButterfly },
+  house:     { name: 'House',     tint: false, bg: ['#eef8ff', '#cde6fb'], dots: '#a9d2f3', draw: drawHouse },
+  fish:      { name: 'Fish',      tint: true,  bg: ['#e9fbff', '#bfe9f5'], dots: '#97d8ea', draw: drawFish },
+  balloon:   { name: 'Balloon',   tint: true,  bg: ['#f2f6ff', '#d7e3fb'], dots: '#b7c9f2', draw: drawBalloon },
+  lake:      { name: 'Mountain Lake', tint: false, bg: ['#fff6ec', '#fde0c8'], dots: '#f6c6a2', draw: drawLake },
+  chef:      { name: 'Chef',      tint: false, bg: ['#fff4ef', '#fcd9cc'], dots: '#f4b9a6', draw: drawChef },
+  ...ANIMALS,
+  ...THINGS,
+  ...PEOPLE,
+  ...SCENES,
 };
+
+/** Extra backgrounds used when a picture comes back in a later chapter. */
+export const BACKDROPS = [
+  { bg: ['#fff0f5', '#fbd3e2'], dots: '#f7b8cf' },
+  { bg: ['#fff7ec', '#f6dfc6'], dots: '#eac9a6' },
+  { bg: ['#f3fbff', '#d6ecfa'], dots: '#b8daf2' },
+  { bg: ['#f1edff', '#d9d0fb'], dots: '#c4b8f5' },
+  { bg: ['#effbf3', '#cfeedc'], dots: '#ace0c1' },
+  { bg: ['#fffbe8', '#fbeab0'], dots: '#f1d77c' },
+  { bg: ['#e9fbff', '#bfe9f5'], dots: '#97d8ea' },
+  { bg: ['#fff1ec', '#fbd2c4'], dots: '#f3ad99' },
+];
+
+const PLAIN = { mirror: false, hue: 0, backdrop: -1 };
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
@@ -345,17 +372,19 @@ function makeCanvas(w, h) {
 }
 
 /** Just the illustration on a transparent background (used for thumbnails). */
-export function renderShape(shapeId, px) {
+export function renderShape(shapeId, px, look = PLAIN) {
   const c = makeCanvas(px, px);
   const ctx = c.getContext('2d');
   ctx.scale(px / 100, px / 100);
+  if (look.mirror) { ctx.translate(100, 0); ctx.scale(-1, 1); }
+  if (look.hue && SHAPES[shapeId].tint) ctx.filter = `hue-rotate(${look.hue}deg)`;
   SHAPES[shapeId].draw(ctx);
   return c;
 }
 
 /** The full square picture used for the jigsaw: background + illustration. */
-export function renderPicture(shapeId, px) {
-  const s = SHAPES[shapeId];
+export function renderPicture(shapeId, px, look = PLAIN) {
+  const s = look.backdrop >= 0 ? BACKDROPS[look.backdrop] : SHAPES[shapeId];
   const c = makeCanvas(px, px);
   const ctx = c.getContext('2d');
   ctx.scale(px / 100, px / 100);
@@ -375,7 +404,7 @@ export function renderPicture(shapeId, px) {
   ctx.shadowBlur = 4 * px / 100;
   ctx.shadowOffsetY = 1.5 * px / 100;
   // draw into a layer first so the shadow follows the whole silhouette
-  const layer = renderShape(shapeId, px);
+  const layer = renderShape(shapeId, px, look);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(layer, 0, 0);
   ctx.restore();
@@ -386,10 +415,10 @@ export function renderPicture(shapeId, px) {
  * Sample the silhouette onto a grid x grid board.
  * Returns a Uint8Array where 1 = the cell is inside the shape.
  */
-export function sampleSilhouette(shapeId, grid) {
+export function sampleSilhouette(shapeId, grid, mirror = false) {
   const sub = 8;
   const px = grid * sub;
-  const c = renderShape(shapeId, px);
+  const c = renderShape(shapeId, px, { ...PLAIN, mirror });
   const data = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, px, px).data;
   const mask = new Uint8Array(grid * grid);
   for (let r = 0; r < grid; r++) {
@@ -407,8 +436,8 @@ export function sampleSilhouette(shapeId, grid) {
 
 const thumbCache = new Map();
 /** Data-URL thumbnail of a shape, cached (used on the level map). */
-export function shapeThumb(shapeId, px = 96) {
-  const key = shapeId + ':' + px;
-  if (!thumbCache.has(key)) thumbCache.set(key, renderShape(shapeId, px).toDataURL());
+export function shapeThumb(shapeId, look = PLAIN, px = 96) {
+  const key = `${shapeId}:${px}:${look.mirror}:${look.hue}`;
+  if (!thumbCache.has(key)) thumbCache.set(key, renderShape(shapeId, px, look).toDataURL());
   return thumbCache.get(key);
 }

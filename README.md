@@ -21,7 +21,9 @@ js/
   generator.js   builds the always-solvable arrow board and the jigsaw
   arrows.js      step 1: arrow board drawing, sliding, bumping
   jigsaw.js      step 2: jigsaw pieces, tap/drag swapping
-  art.js         the 9 illustrations, drawn in code
+  art.js         picture registry + rendering (50 pictures, all drawn in code)
+  art-kit.js     shared drawing helpers, scene frames, cartoon faces
+  art-animals.js / art-things.js / art-people.js / art-scenes.js   the pictures
   audio.js       sound effects (Web Audio API) + vibration
   storage.js     saves stars + settings on the device
   ui.js          screens, level map, dialogs, toast, confetti
@@ -233,7 +235,9 @@ You only need a **new .aab** (made in PWABuilder with the **same signing key**, 
 
 ## Notes for developers
 
-- **Levels:** there are 1,000,000, and none are stored: `getLevel(id)` in `js/levels.js` computes a level's shape, difficulty and seed from its number. Levels 1–30 use hand-picked seeds (Easy, Medium, Hard). From level 31 every block of 10 mixes the difficulties. The map shows them in chapters of 50. **Never change these formulas or seeds after release**, or players' boards change.
+- **Levels:** there are 1,000,000, and none are stored: `getLevel(id)` in `js/levels.js` computes a level's shape, difficulty and seed from its number. Levels 1–30 use hand-picked seeds (Easy, Medium, Hard). From level 31 every block of 10 mixes the difficulties. The map shows them in chapters of 50.
+- **Pictures:** `PICTURES` in `js/levels.js` lists all 50. Each chapter of 50 levels shows every picture exactly once: chapter 1 in the listed order, later chapters in a shuffled order (never starting with the picture the previous chapter ended on). From chapter 2 on, each picture also gets a "look": a new background, possibly mirrored, and for pictures marked `tint: true` a colour shift. To add a picture, draw it in one of the `js/art-*.js` files, add it to that file's list, add its id to `PICTURES`, add any new file to `ASSETS` in `sw.js`, and check the silhouette is solid enough for arrows.
+- **Never change these formulas, seeds or the `PICTURES` list (order included) after the production release**, or players' boards change.
 - **Boards are always solvable:** an arrow is only placed if its exit ray is clear of every arrow placed before it, so removing them in reverse order always works. Leftover cells are absorbed by growing arrows backwards from the tail, which never changes an exit ray, and only into cells not on the exit ray of a later arrow.
 - **Progress** is stored in `localStorage` under the key `arrow-escape:v1`, with one character per level for stars ('0' to '3'), so even a million levels fit in about 1 MB.
 - **Performance:** the board is one `<canvas>` sized with `devicePixelRatio` (capped at 3). Drawing only happens while something moves, resting arrows are batched by colour, and jigsaw pieces are pre-rendered bitmaps.

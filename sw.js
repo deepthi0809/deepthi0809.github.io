@@ -3,7 +3,7 @@
 // TO SHIP AN UPDATE: change VERSION below (e.g. 'v2'), then redeploy.
 // Players get an "Update available, tap to refresh" message on their next visit.
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `arrow-escape-${VERSION}`;
 
 // Every file the app needs, relative to this file, so it works from a sub-folder too.
@@ -16,6 +16,11 @@ const ASSETS = [
   'js/main.js',
   'js/rng.js',
   'js/art.js',
+  'js/art-kit.js',
+  'js/art-animals.js',
+  'js/art-things.js',
+  'js/art-people.js',
+  'js/art-scenes.js',
   'js/levels.js',
   'js/generator.js',
   'js/arrows.js',

@@ -55,10 +55,11 @@ function piecePath(spec, k, P) {
 }
 
 export class Jigsaw {
-  constructor(spec, shapeId, hooks) {
+  constructor(spec, level, hooks) {
     this.spec = spec;
     this.n = spec.n;
-    this.shapeId = shapeId;
+    this.shapeId = level.shape;
+    this.look = level.look;
     this.hooks = hooks;
     this.slots = spec.slots.slice();          // slots[pos] = piece id
     this.locked = new Uint8Array(this.n * this.n);
@@ -81,7 +82,7 @@ export class Jigsaw {
     this.P = this.inner / this.n;
     const P = this.P, m = Math.ceil(P * 0.27);
     this.m = m;
-    this.picture = renderPicture(this.shapeId, this.inner * dpr);
+    this.picture = renderPicture(this.shapeId, this.inner * dpr, this.look);
     this.paths = [];
     this.pieces = [];
     for (let k = 0; k < this.n * this.n; k++) {

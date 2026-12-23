@@ -53,7 +53,7 @@ export function renderMap(levels, { starsOf, unlocked, onPick }) {
     const label = `Level ${lvl.id}, ${SHAPES[lvl.shape].name}, ${DIFFICULTIES[lvl.difficulty].label}` +
       (!open ? ', locked' : stars ? `, ${stars} of 3 stars` : '');
     html += `<button class="node ${cls}" type="button" data-level="${lvl.id}" style="left:${p.x}%;top:${p.y}px" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>`;
-    html += open ? `<img alt="" src="${shapeThumb(lvl.shape)}" draggable="false">` : svg('lock');
+    html += open ? `<img alt="" src="${shapeThumb(lvl.shape, lvl.look)}" draggable="false">` : svg('lock');
     html += `<span class="num${lvl.id >= 10000 ? ' long' : ''}">${lvl.id.toLocaleString()}</span><span class="diff ${lvl.difficulty}" aria-hidden="true"></span>`;
     if (open && stars) html += `<span class="stars">${[1, 2, 3].map(n => svg('star', n <= stars ? 'on' : '')).join('')}</span>`;
     html += '</button>';
