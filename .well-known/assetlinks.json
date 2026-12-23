@@ -7,7 +7,9 @@
       "namespace": "android_app",
       "package_name": "io.github.deepthi0809.arrowspace",
       "sha256_cert_fingerprints": [
-        "93:F9:84:B1:44:C6:FC:A3:0F:1A:93:53:DC:71:91:DC:73:1D:CE:7F:FB:16:19:8A:F4:BE:F6:D2:00:5F:B2:62"
+        "93:F9:84:B1:44:C6:FC:A3:0F:1A:93:53:DC:71:91:DC:73:1D:CE:7F:FB:16:19:8A:F4:BE:F6:D2:00:5F:B2:62",
+        "6C:C9:52:42:FE:89:35:68:A1:52:BB:D4:38:CB:11:56:90:EF:4A:4F:CC:FC:AD:83:B6:CB:B2:1A:67:CF:82:D9",
+        "17:A0:FB:91:35:2A:D3:C4:88:60:A3:AE:70:0A:BB:08:BA:59:C2:2C:87:C1:CE:35:EF:C7:D4:F2:28:E2:E2:BA"
       ]
     }
   }
